@@ -50,3 +50,6 @@ repomix-output-*.xml
 plan.out
 output.yaml
 *.backup
+*.out
+*.tfplan
+*.tfstate*
