@@ -57,6 +57,10 @@ resource "proxmox_virtual_environment_vm" "talos_node" {
   on_boot       = true
   boot_order    = ["scsi0", "ide0"]
   started       = true
+  startup {
+    order    = lookup({ "c-01" = 1, "w-01" = 2, "w-02" = 3 }, each.key, 4)
+    up_delay = 60
+  }
   agent {
     enabled = true
     trim    = true
