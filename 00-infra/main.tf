@@ -108,7 +108,7 @@ resource "proxmox_virtual_environment_vm" "talos_node" {
   disk {
     datastore_id = "fastdata"
     interface    = "scsi0"
-    size         = 20
+    size         = each.value.type == "worker" ? 64 : 20
     file_format  = "raw"
     iothread     = true
   }
