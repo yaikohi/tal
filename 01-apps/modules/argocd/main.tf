@@ -6,6 +6,7 @@ resource "helm_release" "argocd" {
   chart            = "argo-cd"
   version          = "9.1.4"
 
+
   values = [
     yamlencode({
       server = {
@@ -20,6 +21,18 @@ resource "helm_release" "argocd" {
         }
         # Disable TLS on the pod level so we don't deal with certs inside the pod for now
         extraArgs = ["--insecure"]
+      }
+      configs = {
+        params = {
+          "controller.status.processors"    = "4"
+          "controller.operation.processors" = "5"
+          "reposerver.parallelism.limit"    = "3"
+        }
+        ssh = {
+          knownHosts = <<-EOT
+            codeberg.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIVIC02vnjFyL+I4RHfvIGNtOgJMe769VTF1VR4EB3ZB
+          EOT
+        }
       }
 
       # Deploy the root app-of-apps Application as part of this chart.
@@ -37,8 +50,8 @@ resource "helm_release" "argocd" {
           spec = {
             project = "default"
             source = {
-              repoURL        = "https://codeberg.org/ykhi/yaya-ops.git"
-              targetRevision  = "main"
+              repoURL        = "git@codeberg.org:ykhi/yaya-ops.git"
+              targetRevision = "main"
               path           = "apps"
             }
             destination = {
