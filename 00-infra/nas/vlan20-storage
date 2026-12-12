@@ -1,0 +1,17 @@
+auto vmbr0.20
+iface vmbr0.20 inet static
+	address 192.168.20.6/24
+	pre-up nft -f /etc/network/vlan20-storage.nft
+	post-up bridge vlan add vid 20 dev vmbr0 self || true
+	post-up ip route replace 192.168.10.0/24 dev vmbr0 src 192.168.10.6 table 110
+	post-up ip route replace default via 192.168.10.1 dev vmbr0 table 110
+	post-up ip rule add from 192.168.10.6 to 192.168.20.11 lookup main priority 900 || true
+	post-up ip rule add from 192.168.10.6 to 192.168.20.21 lookup main priority 901 || true
+	post-up ip rule add from 192.168.10.6 to 192.168.20.22 lookup main priority 902 || true
+	post-up ip rule add from 192.168.10.6 lookup 110 priority 1000 || true
+	pre-down ip rule del priority 900 || true
+	pre-down ip rule del priority 901 || true
+	pre-down ip rule del priority 902 || true
+	pre-down ip rule del priority 1000 || true
+	pre-down ip route flush table 110 || true
+	post-down nft delete table inet vlan20_storage || true

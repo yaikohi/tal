@@ -1,0 +1,10 @@
+table inet vlan20_storage
+delete table inet vlan20_storage
+table inet vlan20_storage {
+  chain input {
+    type filter hook input priority filter; policy accept;
+    iifname "vmbr0.20" ip saddr { 192.168.20.11, 192.168.20.21, 192.168.20.22 } accept
+    iifname "vmbr0.20" ct state established,related accept
+    iifname "vmbr0.20" drop
+  }
+}
