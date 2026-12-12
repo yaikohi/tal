@@ -20,6 +20,16 @@ patches:
           name: none
       proxy:
         disabled: true
+  - |-
+    machine:
+      network:
+        interfaces:
+          - deviceSelector:
+              physical: true
+            dhcp: true
+            routes:
+              - network: 192.168.10.6/32
+                gateway: 192.168.20.6
 
 nodes:
   - hostname: c-01
